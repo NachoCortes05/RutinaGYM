@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "4326790885",
+    "project_id": "rutinagym-7db0c",
+    "storage_bucket": "rutinagym-7db0c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:4326790885:android:d1601c3fddf7a55715a60c",
+        "android_client_info": {
+          "package_name": "com.example.rutinagym"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyASLOpEVqwu05XZHHVoVJw6zF1vpieNj7A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

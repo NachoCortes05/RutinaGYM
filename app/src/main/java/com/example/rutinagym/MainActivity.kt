@@ -19,6 +19,8 @@ import androidx.core.content.ContextCompat
 import com.google.android.gms.location.FusedLocationProviderClient
 import com.google.android.gms.location.LocationServices
 import com.google.android.gms.location.Priority
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import java.io.File
 
 class MainActivity : AppCompatActivity() {
@@ -33,6 +35,10 @@ class MainActivity : AppCompatActivity() {
     private var archivoFotoActual: File? = null
     private var latitud: Double? = null
     private var longitud: Double? = null
+
+    private lateinit var auth: FirebaseAuth
+
+    private lateinit var db: FirebaseFirestore
 
     private val pedirPermisoCamara = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -77,6 +83,44 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
+
+        auth = FirebaseAuth.getInstance()
+        db = FirebaseFirestore.getInstance()
+
+        val usuarioActual = auth.currentUser
+        if (usuarioActual == null) {
+            // Seguridad extra: si no hay sesión activa, volver al Login
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+            finish()
+            return
+        }
+
+        val tvSaludoUsuario = findViewById<TextView>(R.id.tvSaludoUsuario)
+        val btnCerrarSesion = findViewById<Button>(R.id.btnCerrarSesion)
+
+// Leer el nombre guardado en Firestore (colección "usuarios" -> documento con el UID)
+        db.collection("usuarios").document(usuarioActual.uid)
+            .get()
+            .addOnSuccessListener { documento ->
+                if (documento != null && documento.exists()) {
+                    val nombre = documento.getString("nombre") ?: "deportista"
+                    tvSaludoUsuario.text = "Hola, $nombre"
+                }
+            }
+            .addOnFailureListener {
+                tvSaludoUsuario.text = "Hola, ${usuarioActual.email}"
+            }
+
+// Configurar el botón de cerrar sesión
+        btnCerrarSesion.setOnClickListener {
+            auth.signOut()
+            val intent = Intent(this, LoginActivity::class.java)
+            intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            startActivity(intent)
+            finish()
+        }
 
         clienteUbicacion = LocationServices.getFusedLocationProviderClient(this)
 
